@@ -1,0 +1,52 @@
+@model OrderDetailModel
+
+<div class="delete-confirm-container">
+    <div class="delete-card">
+        <div class="delete-icon">⚠️</div>
+
+        <h2>Siparişi Silmek İstiyor musun?</h2>
+
+        <p>
+            <strong>#@Model.Id</strong> numaralı sipariş silinecek.
+            Bu işlem geri alınamaz.
+        </p>
+
+        <div class="order-summary">
+            <div>
+                <span>Müşteri</span>
+                <strong>@Model.AdSoyad</strong>
+            </div>
+
+            <div>
+                <span>Telefon</span>
+                <strong>@Model.Telefon</strong>
+            </div>
+
+            <div>
+                <span>Toplam Tutar</span>
+                <strong>₺@Model.HesaplananToplam().ToString("N2")</strong>
+            </div>
+
+            <div>
+                <span>Durum</span>
+                <strong>@Model.SiparisDurumu</strong>
+            </div>
+        </div>
+
+        <form method="post" asp-action="DeleteConfirm" asp-route-id="@Model.Id">
+            <input type="hidden" asp-for="Id" />
+
+            <div class="delete-actions">
+                <a asp-action="Detail"
+                   asp-route-id="@Model.Id"
+                   class="btn-cancel">
+                    Vazgeç
+                </a>
+
+                <button type="submit" class="btn-delete">
+                    Evet, Sil
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

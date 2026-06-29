@@ -1,0 +1,229 @@
+@model OrderGetModel
+<div class="orders-page">
+
+    <div class="orders-header">
+        <div>
+            <p class="page-label">Sipariş Yönetimi</p>
+            <h2>Tüm Siparişler</h2>
+            <span class="page-description">
+                Müşteri siparişlerini görüntüle, durumlarını takip et ve detaylarına ulaş.
+            </span>
+        </div>
+
+        <div class="orders-header-actions">
+            <button type="submit" form="aramaFormu" class="filter-btn">
+                Filtrele
+            </button>
+
+            <button class="export-btn">
+                Dışa Aktar
+            </button>
+        </div>
+    </div>
+
+    <section class="orders-stats-grid">
+
+        <div class="order-stat-card">
+            <div class="stat-icon stat-total">📦</div>
+            <div>
+                <span>Toplam Sipariş</span>
+                <strong>@Model.ToplamSiparis</strong>
+            </div>
+        </div>
+
+        <div class="order-stat-card">
+            <div class="stat-icon stat-pending">⏳</div>
+            <div>
+                <span>Beklemede</span>
+                <strong>@Model.Beklemede</strong>
+            </div>
+        </div>
+
+        <div class="order-stat-card">
+            <div class="stat-icon stat-shipping">🚚</div>
+            <div>
+                <span>Kargoda</span>
+                <strong>@Model.Kargoda</strong>
+            </div>
+        </div>
+
+        <div class="order-stat-card">
+            <div class="stat-icon stat-revenue">₺</div>
+            <div>
+                <span>Toplam Ciro</span>
+                <strong>₺@Model.ToplamCiro.ToString("F2")</strong>
+            </div>
+        </div>
+
+    </section>
+
+    <section class="orders-toolbar">
+    <form id="aramaFormu" method="get" class="orders-filter-form">
+
+        <div class="search-area">
+            <span>🔍</span>
+            <input 
+                type="text" 
+                name="arama"
+                value="@Model.Arama"
+                placeholder="Sipariş, müşteri, telefon veya şehir ara...">
+        </div>
+
+        <div class="toolbar-filters">
+        <select name="durum" asp-items="Model.StatusList"></select>
+
+        <select name="siralama" asp-items="Model.SortList"></select>
+
+        </div>
+
+        </form>
+    </section>
+
+    <section class="orders-table-card">
+
+        <div class="table-card-header">
+            <div>
+                <h3>Sipariş Listesi</h3>
+                <p>Sistemde kayıtlı tüm siparişler</p>
+            </div>
+
+            <span class="result-count">8 kayıt</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table class="orders-table">
+                <thead>
+                    <tr>
+                        <th>Sipariş</th>
+                        <th>Müşteri</th>
+                        <th>İletişim</th>
+                        <th>Şehir</th>
+                        <th>Tarih</th>
+                        <th>Durum</th>
+                        <th>Tutar</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                   @foreach(var order in Model.orders ){
+                        var statusClass = order.SiparisDurumu switch
+                        {
+                            "Beklemede" => "status-pending",
+                            "beklemede" => "status-pending",
+
+                            "Onaylandı" => "status-approved",
+                            "onaylandı" => "status-approved",
+
+                            "Kargoda" => "status-shipping",
+                            "kargoda" => "status-shipping",
+
+                            "Teslim Edildi" => "status-completed",
+                            "teslim edildi" => "status-completed",
+
+                            _ => "status-pending"
+                        };
+                     <tr>
+                        <td>
+                            <strong class="order-number">@order.Id</strong>
+                        </td>
+
+                        <td>
+                            <div class="customer-cell">
+                                <div class="customer-avatar">A</div>
+                                <div>
+                                    <strong>@order.AdSoyad</strong>
+                                    <span>@order.Username</span>
+                                </div>
+                            </div>
+                        </td>
+
+                        <td>@order.Telefon</td>
+
+                        <td>@order.Sehir</td>
+
+                        <td>
+                            <div class="date-cell">
+                                <strong>11.05.2026</strong>
+                                <span>10:30</span>
+                            </div>
+                        </td>
+
+                        <td>
+                            <span class="status-badge @statusClass">
+                                @order.SiparisDurumu
+                            </span>
+                        </td>
+
+                        <td>
+                            <strong class="price-text">@order.ToplamFiyat.ToString("F4")</strong>
+                        </td>
+
+                        <td>
+                            <div class="action-buttons">
+                                <a asp-controller="Order" asp-action="Detail" asp-route-id=@order.Id class="detail-btn">Detay</a>
+                            </div>
+                        </td>
+                    </tr>
+                   }
+                </tbody>
+            </table>
+        </div>
+
+       <div class="table-footer">
+        <span>
+            Toplam @Model.TotalItem kayıt - Sayfa @Model.MevcutSayfa / @Model.TotalSayfa
+        </span>
+
+        <div class="pagination">
+
+            @if (Model.HasPreviousPage)
+            {
+                <a class="page-btn"
+                asp-action="Index"
+                asp-route-page="@(Model.MevcutSayfa - 1)"
+                asp-route-arama="@Model.Arama"
+                asp-route-durum="@Model.Durum"
+                asp-route-siralama="@Model.Siralama">
+                    Önceki
+                </a>
+            }
+            else
+            {
+                <span class="page-btn disabled">Önceki</span>
+            }
+
+            @for (int i = 1; i <= Model.TotalSayfa; i++)
+            {
+                <a class="page-btn @(i == Model.MevcutSayfa ? "active" : "")"
+                asp-action="Index"
+                asp-route-page="@i"
+                asp-route-arama="@Model.Arama"
+                asp-route-durum="@Model.Durum"
+                asp-route-siralama="@Model.Siralama">
+                    @i
+                </a>
+            }
+
+            @if (Model.HasNextPage)
+            {
+                <a class="page-btn"
+                asp-action="Index"
+                asp-route-page="@(Model.MevcutSayfa + 1)"
+                asp-route-arama="@Model.Arama"
+                asp-route-durum="@Model.Durum"
+                asp-route-siralama="@Model.Siralama">
+                    Sonraki
+                </a>
+            }
+            else
+            {
+                <span class="page-btn disabled">Sonraki</span>
+            }
+
+        </div>
+    </div>
+
+    </section>
+
+</div>

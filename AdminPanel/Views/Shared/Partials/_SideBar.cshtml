@@ -1,0 +1,72 @@
+<aside id="sidebar">
+    <div class="sidebar-header">
+        <div class="brand-icon">
+            <i class="bi bi-cpu-fill"></i>
+        </div>
+        <div>
+            <span class="brand-title">TECH-STORE</span>
+            <small>Admin Panel</small>
+        </div>
+    </div>
+
+    <ul class="sidebar-menu">
+        <li>
+            <a asp-controller="Home" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Home" ? "active" : "")">
+                <i class="bi bi-speedometer2"></i>
+                <span>Dashboard</span>
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Product" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Product" ? "active" : "")">
+                <i class="bi bi-bag"></i>
+                <span>Ürünler</span>
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Order" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Order" ? "active" : "")">
+                <i class="bi bi-cart-check"></i>
+                <span>Siparişler</span>
+            </a>
+        </li>
+
+        <li>
+            <a asp-controller="Users" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Users" ? "active" : "")">
+                <i class="bi bi-people"></i>
+                <span>Müşteriler</span>
+            </a>
+        </li>
+
+        @* <li>
+            <a href="#" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Rapor" ? "active" : "")">
+                <i class="bi bi-bar-chart"></i>
+                <span>Raporlar</span>
+            </a>
+        </li>
+
+        <li>
+            <a href="#" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Ayarlar" ? "active" : "")">
+                <i class="bi bi-gear"></i>
+                <span>Ayarlar</span>
+            </a>
+        </li> *@
+        <li>
+        <a asp-controller="Slider" asp-action="Index" class="nav-link @(ViewContext.RouteData.Values["Controller"]?.ToString() == "Slider" ? "active" : "")">
+            <i class="bi bi-images"></i>
+            <span>Sliderlar</span>
+        </a>
+    </li>
+    </ul>
+    <form asp-controller="Account" asp-action="Logout" method="post">
+        @Html.AntiForgeryToken()
+        <button type="submit" class="btn btn-outline-danger">
+            Çıkış Yap
+        </button>
+    </form>
+
+    <div class="sidebar-footer">
+        <i class="bi bi-shield-check"></i>
+        <span>Güvenli Yönetim</span>
+    </div>
+</aside>

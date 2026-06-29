@@ -1,0 +1,128 @@
+@model FirebaseProductModel
+
+<div class="container py-4">
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-danger text-white py-3">
+                    <h4 class="mb-0 fw-bold">
+                        Ürün Silme Onayı
+                    </h4>
+                </div>
+
+                <div class="card-body p-4">
+
+                    <div class="alert alert-warning border-0">
+                        <strong>Dikkat:</strong> Bu ürünü silmek üzeresin. Bu işlem geri alınamaz.
+                    </div>
+
+                    <div class="row align-items-center mb-4">
+
+                        <div class="col-md-3 mb-3 mb-md-0">
+                            @* @if (!string.IsNullOrWhiteSpace(Model.ImageUrl))
+                            {
+                                <img src="@Model.ImageUrl"
+                                     alt="@Model.Ad"
+                                     class="img-fluid rounded border"
+                                     style="width: 150px; height: 150px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <div class="rounded border bg-light d-flex align-items-center justify-content-center"
+                                     style="width: 150px; height: 150px;">
+                                    <span class="text-muted">Görsel Yok</span>
+                                </div>
+                            } *@
+                        </div>
+
+                        <div class="col-md-9">
+                            <h5 class="fw-bold mb-2">@Model.Ad</h5>
+
+                            <p class="mb-1">
+                                <strong>ID:</strong>
+                                <span class="text-muted">@Model.Id</span>
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Fiyat:</strong>
+                                @Model.Fiyat.ToString("N2") TL
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Stok:</strong>
+                                @Model.Stok
+                            </p>
+
+                            <p class="mb-1">
+                                <strong>Kategori:</strong>
+                                @Model.Kategori
+                            </p>
+
+                            @if (!string.IsNullOrWhiteSpace(Model.Aciklama))
+                            {
+                                <p class="mt-2 text-muted">
+                                    @Model.Aciklama
+                                </p>
+                            }
+                        </div>
+
+                    </div>
+
+                    <hr />
+
+                    <h6 class="fw-bold mb-2">Silinecek Ürün Özellikleri</h6>
+
+                    @if (Model.Ozellikler != null && Model.Ozellikler.Any())
+                    {
+                        <div class="table-responsive mb-4">
+                            <table class="table table-sm table-bordered align-middle">
+                                <tbody>
+                                    @foreach (var item in Model.Ozellikler)
+                                    {
+                                        <tr>
+                                            <th style="width: 180px;">@item.Key</th>
+                                            <td>@item.Value</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-4">
+                            Bu ürüne ait özellik bulunmuyor.
+                        </p>
+                    }
+
+                    <div class="alert alert-danger">
+                        <strong>Son karar:</strong> Bu ürünü kalıcı olarak silmek istiyor musun?
+                    </div>
+
+                    <form asp-controller="Product"
+                          asp-action="DeleteConfirm"
+                          asp-route-id="@Model.Id"
+                          method="post"
+                          class="d-flex justify-content-end gap-2">
+
+                        @Html.AntiForgeryToken()
+
+                        <a asp-action="Index" class="btn btn-outline-secondary">
+                            Vazgeç
+                        </a>
+
+                        <button type="submit" class="btn btn-danger">
+                            Evet, Ürünü Sil
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+</div>

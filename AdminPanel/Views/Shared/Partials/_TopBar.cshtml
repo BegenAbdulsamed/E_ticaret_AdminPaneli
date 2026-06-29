@@ -1,0 +1,20 @@
+<div class="topbar">
+    <div>
+        <p class="page-label">Genel Bakış</p>
+        <h4>Hoş Geldin, Admin 👋</h4>
+    </div>
+
+    @if (TempData["Message"] != null)
+    {
+        var msg = TempData["Message"]?.ToString();
+        var type = TempData["MessageType"]?.ToString() ?? "success";
+        var icon = type == "error" ? "bi-exclamation-triangle" : "bi-check-circle";
+
+        <div class="topbar-message-area">
+            <div class="topbar-toast @type" id="topbarToast">
+                <i class="bi @icon"></i>
+                <span>@msg</span>
+            </div>
+        </div>
+    }
+</div>

@@ -1,0 +1,154 @@
+﻿@model HomeOrderGetModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="stats-grid">
+     <div class="stat-card">
+        <div class="stat-icon sales">
+            <i class="bi bi-currency-exchange"></i>
+        </div>
+        <div>
+            <p>Toplam Satış</p>
+            <h5>₺@Model.ToplamSatis.ToString("N2")</h5>
+            <span class="positive">Genel toplam satış</span>
+        </div>
+    </div> 
+
+    <div class="stat-card">
+        <div class="stat-icon users">
+            <i class="bi bi-people"></i>
+        </div>
+        <div>
+            <p>Toplam Sipariş</p>
+            <h5>@Model.ToplamSiparis</h5>
+            <span class="positive">Sistemdeki sipariş sayısı</span>
+        </div>
+    </div> 
+
+    @* <div class="stat-card">
+        <div class="stat-icon orders">
+            <i class="bi bi-cart-check"></i>
+        </div>
+        <div>
+            <p>Bekleyen Sipariş</p>
+            <h5>@Model.BekleyenSiparis</h5>
+            <span class="warning">Durum alanı eklenince gerçek hesaplanır</span>
+        </div>
+    </div> *@
+
+    @* <div class="stat-card">
+        <div class="stat-icon revenue">
+            <i class="bi bi-graph-up-arrow"></i>
+        </div>
+        <div>
+            <p>Tahmini Net Kâr</p>
+            <h5>₺@Model.NetKar.ToString("N2")</h5>
+            <span class="positive">%35 varsayımsal kâr</span>
+        </div>
+    </div> *@
+</section>
+
+<section class="content-grid">
+
+    <div class="table-card">
+        <div class="section-header">
+            <div>
+                <h5>Son İşlemler</h5>
+                <p>Son sipariş ve müşteri hareketleri</p>
+            </div>
+
+            <a asp-controller="Order" asp-action="Index" class="btn btn-primary btn-sm">
+                Tümünü Gör
+            </a>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table align-middle custom-table">
+                <thead>
+                    <tr>
+                        <th>Müşteri</th>
+                        <th>Durum</th>
+                        <th>Tutar</th>
+                        <th>İşlem</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var order in Model.Orders)
+                    {
+                        var firstLetter = !string.IsNullOrEmpty(order.AdSoyad)
+                            ? order.AdSoyad.Substring(0, 1)
+                            : "?";
+
+                        <tr>
+                            <td>
+                                <div class="customer-cell">
+                                    <div class="customer-avatar">@firstLetter</div>
+                                    <div>
+                                        <span>@order.AdSoyad</span>
+                                        <br />
+                                        <small>@order.Telefon</small>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td>
+                            @{
+                                var statusClass = order.SiparisDurumu switch
+                                {
+                                    "Beklemede" => "status-pending",
+                                    "Onaylandı" => "status-approved",
+                                    "Kargoda" => "status-shipping",
+                                    "Teslim Edildi" => "status-completed",
+                                    _ => "status-pending"
+                                };
+                            }
+
+                            <span class="status-badge @statusClass">
+                                @order.SiparisDurumu
+                            </span>
+                            </td>
+
+                            <td>
+                                <strong>₺@order.ToplamFiyat.ToString("N2")</strong>
+                            </td>
+
+                            <td>
+                                <a asp-controller="Order" asp-action="Detail" asp-route-id="@order.Id" class="btn btn-sm btn-outline-primary detail-btn">
+                                    Detay
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="side-card">
+        <h5>Bugünkü Özet</h5>
+
+        <div class="summary-item">
+            <span>Yeni Sipariş</span>
+            <strong>@Model.BugunToplamSiparis</strong>
+        </div> 
+
+        <div class="summary-item">
+            <span>İptal Edilen</span>
+            <strong>@Model.BugunIptalOlan</strong>
+        </div>
+
+        <div class="summary-item">
+            <span>Kargoya Verilen</span>
+            <strong>@Model.BugunKargoOlan</strong>
+        </div>
+
+        <div class="summary-item">
+            <span>Yeni Müşteri</span>
+            <strong>-</strong>
+        </div>
+    </div>
+
+</section>

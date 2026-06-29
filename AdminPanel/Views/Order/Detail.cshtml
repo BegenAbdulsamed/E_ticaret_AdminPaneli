@@ -1,0 +1,237 @@
+@model OrderDetailModel
+
+<div class="detail-container">
+
+    <form method="post" asp-controller="Order" asp-action="Edit" asp-route-id="@Model.Id">
+        <input type="hidden" asp-for="Id" />
+
+        <header class="detail-header">
+            <div class="header-info">
+                <a asp-controller="Order"
+                   asp-action="Index"
+                   style="text-decoration:none; color:var(--primary); font-size: 0.9rem; font-weight: 600;">
+                    ← Sipariş Listesine Dön
+                </a>
+
+                <h1>
+                    Sipariş #@Model.Id
+                    <span class="badge" style="background:#dcfce7; color:#166534;">
+                        @Model.SiparisDurumu
+                    </span>
+                </h1>
+
+                <p style="color:var(--text-muted); margin:0;">
+                    Müşteri: <strong>@Model.AdSoyad</strong> • @Model.SiparisTarihi
+                </p>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn btn-outline" onclick="window.print()">
+                    Print
+                </button>
+
+                <button type="button" class="btn btn-outline">
+                    Loglar
+                </button>
+
+                <button type="submit" class="btn btn-primary">
+                    Değişiklikleri Kaydet
+                </button>
+            </div>
+        </header>
+
+        <div class="detail-grid">
+
+            <!-- SOL KOLON -->
+            <div class="main-column">
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Sipariş Edilen Ürünler</h3>
+
+                        <button type="button"
+                                class="btn btn-outline"
+                                style="padding: 5px 12px; font-size: 0.8rem;">
+                            + Ürün Ekle
+                        </button>
+                    </div>
+
+                    <div class="card-body" style="padding:0;">
+                        <table class="order-table">
+                            <thead>
+                                <tr>
+                                    <th>Ürün Bilgisi</th>
+                                    <th style="width: 100px;">Adet</th>
+                                    <th style="width: 150px;">Birim Fiyat</th>
+                                    <th style="text-align:right;">Toplam</th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                @for (int i = 0; i < Model.OrderItems.Count; i++)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@Model.OrderItems[i].UrunAdi</strong>
+
+                                            <input type="hidden" asp-for="OrderItems[i].Id" />
+                                            <input type="hidden" asp-for="OrderItems[i].OrderId" />
+                                            <input type="hidden" asp-for="OrderItems[i].UrunAdi" />
+                                        </td>
+
+                                        <td>
+                                            <input type="number"
+                                                   class="input-edit"
+                                                   asp-for="OrderItems[i].Miktar" />
+                                        </td>
+
+                                        <td>
+                                            <input type="text"
+                                                   class="input-edit"
+                                                   asp-for="OrderItems[i].Fiyat" />
+                                        </td>
+
+                                        <td style="text-align:right; font-weight:600;">
+                                            ₺@((Model.OrderItems[i].Fiyat * Model.OrderItems[i].Miktar).ToString("N2"))
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="summary-grid">
+                            <div class="summary-box">
+                                <label style="display:block; color:var(--success); font-size: 0.85rem; font-weight: bold;">
+                                    Genel Toplam
+                                </label>
+
+                                <div style="font-size:1.5rem; font-weight:800; color:var(--text-main); margin-top:5px;">
+                                    @Model.ToplamFiyat ₺
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Admin Notları</h3>
+                    </div>
+
+                    <div class="card-body">
+                        <textarea name="AdminNotu"
+                                  class="input-edit"
+                                  rows="3"
+                                  placeholder="Bu siparişle ilgili dahili not ekleyin..."></textarea>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SAĞ KOLON -->
+            <div class="side-column">
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Müşteri Bilgileri</h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <div class="info-row">
+                            <label>Ad Soyad:</label>
+                            <span>
+                                <input type="text" class="input-edit" asp-for="AdSoyad" />
+                            </span>
+                        </div>
+
+                        <div class="info-row">
+                            <label>Telefon:</label>
+                            <span>
+                                <input type="text" class="input-edit" asp-for="Telefon" />
+                            </span>
+                        </div>
+                        <div class="info-row">
+                            <label>Sehir:</label>
+                            <span>
+                                <input type="text" class="input-edit" asp-for="Sehir" />
+                            </span>
+                        </div>
+                        <hr style="border:0; border-top:1px solid var(--border); margin:1.5rem 0;">
+
+                        <label style="color:var(--text-muted); font-size:0.85rem; font-weight: 600;">
+                            Teslimat Adresi
+                        </label>
+
+                        <textarea asp-for="Adres"
+                                  class="input-edit"
+                                  rows="4"
+                                  style="margin-top:8px;"></textarea>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Kargo Yönetimi</h3>
+                    </div>
+
+                    <div class="card-body">
+
+                        <label asp-for="SiparisDurumu"
+                               style="display:block; margin-bottom:5px; font-weight:600; font-size: 0.9rem;">
+                            Sipariş Durumu
+                        </label>
+
+                        <select asp-for="SiparisDurumu"
+                                class="input-edit"
+                                style="margin-bottom:1rem; height: 40px; background: white;">
+                            <option value="Beklemede">Beklemede</option>
+                            <option value="Onaylandı">Onaylandı</option>
+                            <option value="Kargoda">Kargoda</option>
+                            <option value="Teslim Edildi">Teslim Edildi</option>
+                            <option value="İptal Edildi">İptal Edildi</option>
+                            <option value="İade Edildi">İade Edildi</option>
+                        </select>
+
+                        <label style="display:block; margin-bottom:5px; font-weight:600; font-size: 0.9rem;">
+                            Takip Numarası
+                        </label>
+
+                        <div style="display:flex; gap: 5px;">
+                            <input type="text"
+                                   name="TakipNumarasi"
+                                   class="input-edit"
+                                   placeholder="TR-12345678"
+                                   value="TR-9875412" />
+
+                            <button type="button"
+                                    class="btn btn-outline"
+                                    style="padding: 5px 10px;">
+                                🔗
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="border-color: #fee2e2; background: #fffcfc;">
+                    <div class="card-body">
+                        <a asp-controller="Order" asp-action="Delete" asp-route-id="@Model.Id"
+                                class="btn btn-danger"
+                                style="width:100%; justify-content: center;">
+                            ⚠️ Siparişi İptal Et
+                        </a>
+
+                        <p style="font-size:0.75rem; color:var(--text-muted); text-align:center; margin-top:10px;">
+                            İptal işlemi geri alınamaz ve müşteriye bildirim gider.
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,83 @@
+@model List<UserFirebaseModel>
+
+@{
+    ViewData["Title"] = "Müşteriler";
+}
+
+<div class="container-fluid py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Müşteriler</h2>
+            <p class="text-muted mb-0">Kayıtlı müşteri listesi</p>
+        </div>
+
+        <div class="badge bg-primary fs-6 px-3 py-2">
+            Toplam: @Model.Count
+        </div>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white py-3">
+            <h5 class="mb-0 fw-semibold">Müşteri Listesi</h5>
+        </div>
+
+        <div class="card-body p-0">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="p-4 text-center text-muted">
+                    Henüz kayıtlı müşteri bulunmuyor.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Ad Soyad</th>
+                                <th>Telefon</th>
+                                <th>Mail</th>
+                                <th>Oluşturulma Tarihi</th>
+                                <th class="text-end">İşlem</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var customer in Model)
+                            {
+                                <tr>
+                                    <td class="fw-semibold">
+                                        @customer.Adsoyad
+                                    </td>
+
+                                    <td>
+                                        @customer.Telefon
+                                    </td>
+
+                                    <td>
+                                        @customer.Email
+                                    </td>
+
+                                    <td>
+                                        @(customer.KayitOlmaTarihi.HasValue ? customer.KayitOlmaTarihi.Value.ToDateTime().ToLocalTime().ToString("dd.MM.yyyy HH:mm") : "-")
+                                    </td>
+
+                                    <td class="text-end">
+                                        <a asp-controller="Customers"
+                                           asp-action="Details"
+                                           asp-route-id="@customer.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Detay
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+</div>

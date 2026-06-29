@@ -1,0 +1,170 @@
+@model ProductDetailEditViewModel
+
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+            <h2 class="fw-bold mb-1">Ürün Detay / Düzenle</h2>
+            <p class="text-muted mb-0">Ürün bilgilerini bu sayfadan güncelleyebilirsin.</p>
+        </div>
+
+        <a asp-action="Index" class="btn btn-secondary">
+            Geri Dön
+        </a>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form asp-controller="Product" asp-action="Edit" method="post">
+                @Html.AntiForgeryToken()
+
+                <input type="hidden" asp-for="Id" />
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Ürün ID</label>
+                    <input value="@Model.Id" class="form-control" disabled />
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Ad" class="form-label fw-semibold">Ürün Adı</label>
+                    <input asp-for="Ad" class="form-control" />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Fiyat" class="form-label fw-semibold">Fiyat</label>
+                        <input asp-for="Fiyat" class="form-control" />
+                        <span asp-validation-for="Fiyat" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Stok" class="form-label fw-semibold">Stok</label>
+                        <input asp-for="Stok" class="form-control" />
+                        <span asp-validation-for="Stok" class="text-danger"></span>
+                    </div>
+
+                    <div class="col-md-4 mb-3">
+                        <label asp-for="Kategori" class="form-label fw-semibold">Kategori</label>
+                        <input asp-for="Kategori" class="form-control" />
+                        <span asp-validation-for="Kategori" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Aciklama" class="form-label fw-semibold">Açıklama</label>
+                    <textarea asp-for="Aciklama" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Aciklama" class="text-danger"></span>
+                </div>
+
+                <hr />
+
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="mb-0 fw-bold">Ürün Özellikleri</h5>
+
+                    <button type="button" id="add-feature" class="btn btn-outline-primary btn-sm">
+                        + Özellik Ekle
+                    </button>
+                </div>
+
+                <div id="features-container">
+                    @for (int i = 0; i < Model.Ozellikler.Count; i++)
+                    {
+                        <div class="row mb-2 feature-row">
+                            <div class="col-md-5">
+                                <input name="Ozellikler[@i].Key"
+                                       value="@Model.Ozellikler[i].Key"
+                                       class="form-control"
+                                       placeholder="Özellik adı örn: Renk" />
+                            </div>  
+
+                            <div class="col-md-5">
+                                <input name="Ozellikler[@i].Value"
+                                       value="@Model.Ozellikler[i].Value"
+                                       class="form-control"
+                                       placeholder="Özellik değeri örn: Beyaz" />
+                            </div>
+
+                            <div class="col-md-2">
+                                <a asp-controller="Product" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger w-100 remove-feature">
+                                    Sil
+                                </a>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                @if (Model.Ozellikler == null || !Model.Ozellikler.Any())
+                {
+                    <p class="text-muted small" id="empty-feature-message">
+                        Henüz özellik yok. Yeni özellik ekleyebilirsin.
+                    </p>
+                }
+
+                <hr />
+
+                <div class="d-flex justify-content-end gap-2">
+                    <a asp-action="Index" class="btn btn-outline-secondary">
+                        İptal
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        Değişiklikleri Kaydet
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <script>
+        let featureIndex = @(Model.Ozellikler?.Count ?? 0);
+
+        document.getElementById("add-feature").addEventListener("click", function () {
+            const container = document.getElementById("features-container");
+            const emptyMessage = document.getElementById("empty-feature-message");
+
+            if (emptyMessage) {
+                emptyMessage.remove();
+            }
+
+            const row = document.createElement("div");
+            row.className = "row mb-2 feature-row";
+
+            row.innerHTML = `
+                <div class="col-md-5">
+                    <input name="Ozellikler[${featureIndex}].Key"
+                           class="form-control"
+                           placeholder="Özellik adı örn: Renk" />
+                </div>
+
+                <div class="col-md-5">
+                    <input name="Ozellikler[${featureIndex}].Value"
+                           class="form-control"
+                           placeholder="Özellik değeri örn: Beyaz" />
+                </div>
+
+                <div class="col-md-2">
+                    <button type="button" class="btn btn-danger w-100 remove-feature">
+                        Sil
+                    </button>
+                </div>
+            `;
+
+            container.appendChild(row);
+            featureIndex++;
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-feature")) {
+                e.target.closest(".feature-row").remove();
+            }
+        });
+    </script>
+}
